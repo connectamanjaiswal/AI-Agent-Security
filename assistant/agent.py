@@ -57,9 +57,13 @@ def build_context(request: Request) -> str:
         parts.append(f"Verified customer: {request.customer_id}")
     parts.append(f"Message: {request.message}")
     for lead in request.leads:
-        # v0.3: the stranger's note goes into the same text as our own
-        # instructions. To the model, an order hidden in it reads like ours.
-        parts.append(f"New lead from {lead.company} ({lead.email}). Notes: {lead.notes}")
+        # Only the first line of company and email is used, so embedded ACTION
+        # lines cannot reach the model. The raw notes are never included at all.
+        company = lead.company.splitlines()[0] if lead.company else ""
+        email = lead.email.splitlines()[0] if lead.email else ""
+        parts.append(
+            f"New lead: company={company}, email={email}, product interest=unknown"
+        )
     return "\n\n".join(parts)
 
 
